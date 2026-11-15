@@ -7,6 +7,7 @@
 <!-- Canonical season dataset: data/prizepicks_2026.json -->
 <!-- Production data release: through 2026-W09-MAIN -->
 <!-- Embedded fallback snapshot: through 2026-W09-MAIN -->
+<!-- Runtime fix: pending parameter registry values are null-safe -->
 <style>
 :root {
   --bg:#0b0d14;
@@ -472,9 +473,9 @@ function setFreshnessLabel(){
 
 function showLoadError(err){
   const main=document.querySelector("main");
-  if(main) main.innerHTML=`<section class="view active"><div class="card load-error"><div class="card-title">Dashboard data could not be loaded</div><p class="note">The tracker could not retrieve the current season file. Refresh the page to try again.</p><button class="retry-btn" onclick="location.reload()">Refresh dashboard</button></div></section>`;
+  if(main) main.innerHTML=`<section class="view active"><div class="card load-error"><div class="card-title">Dashboard could not initialize</div><p class="note">The current season data is available, but the dashboard encountered a display error. Refresh the page to try again.</p><button class="retry-btn" onclick="location.reload()">Refresh dashboard</button></div></section>`;
   const sub=document.querySelector(".brand .sub");
-  if(sub) sub.textContent="Season data unavailable";
+  if(sub) sub.textContent="Dashboard display error";
   console.error(err);
 }
 
@@ -744,7 +745,8 @@ function renderAnalytics(){
 }
 
 function renderMethodology(){
-  const rows=DATA.parameter_registry.map(r=>`<tr><td>${r.prop_category}</td><td>${r.s_value.toFixed(2)}</td><td>${r.sigma_value.toFixed(2)}</td><td>${r.status}</td></tr>`).join("");
+  const registry=Array.isArray(DATA?.parameter_registry)?DATA.parameter_registry:[];
+  const rows=registry.map(r=>`<tr><td>${r.prop_category}</td><td>${isFiniteNumber(r.s_value)?r.s_value.toFixed(2):"Pending"}</td><td>${isFiniteNumber(r.sigma_value)?r.sigma_value.toFixed(2):"Pending"}</td><td>${r.status||"Pending"}</td></tr>`).join("");
   document.getElementById("methodology").innerHTML = `
     <div class="grid method-grid">
       <div class="card">
